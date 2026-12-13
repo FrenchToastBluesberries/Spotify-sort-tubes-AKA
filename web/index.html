@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify Tracks Sorter | Tugas Besar AKA</title>
+<style>
+  :root {
+    --bg: #0f1412;
+    --panel: #171d1a;
+    --panel-2: #1d2521;
+    --line: #2a3530;
+    --text: #e8efeb;
+    --muted: #93a39a;
+    --accent: #1ed760;
+    --accent-ink: #04210f;
+    --warn: #f5b83d;
+    --bad: #ff6b6b;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .panel h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; align-items: start; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 18px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  select, input[type=number] {
+    width: 100%;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+  }
+  select:focus, input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    background: transparent; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px 10px; font-size: 0.78rem; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--muted); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 0.88rem; color: var(--text); margin: 0; cursor: pointer; }
+  .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+  button.run {
+    background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 999px; padding: 11px 26px;
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  button.run:disabled { opacity: 0.55; cursor: progress; }
+  .hint { font-size: 0.82rem; color: var(--muted); margin: 12px 0 0; min-height: 1.2em; }
+  .hint.warn { color: var(--warn); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .stat .k { font-size: 0.78rem; color: var(--muted); }
+  .stat .v { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .stat .u { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+  .stat .note { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .ok { color: var(--accent); }
+  .bad { color: var(--bad); }
+  .error { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.4); color: var(--bad); border-radius: 10px; padding: 12px 14px; margin-top: 12px; font-size: 0.92rem; }
+
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td.wrap-ok { white-space: normal; min-width: 180px; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; background: var(--panel); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .empty { color: var(--muted); padding: 22px 0; text-align: center; font-size: 0.92rem; }
+  .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .row-head h2 { margin: 0; }
+  .link { background: none; border: 0; color: var(--muted); cursor: pointer; font: inherit; font-size: 0.82rem; text-decoration: underline; }
+  .link:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spotify Tracks Sorter</h1>
+  <p class="sub">Urutkan lagu berdasarkan durasi (<code>duration_ms</code>), lalu bandingkan waktu eksekusi dan jumlah perbandingan tiap algoritma.</p>
+
+  <section class="panel">
+    <h2>Pengaturan</h2>
+    <div class="controls">
+      <div>
+        <label for="algo">Algoritma</label>
+        <select id="algo"></select>
+      </div>
+      <div>
+        <label for="n">Jumlah data (n)</label>
+        <input type="number" id="n" min="1" step="1" value="1000">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div>
+        <label for="scenario">Kondisi data</label>
+        <select id="scenario"></select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="run" id="run">Urutkan</button>
+      <label class="check" title="Menjalankan pengurutan di thread dengan stack besar agar Quick Sort rekursif tidak StackOverflow pada worst case">
+        <input type="checkbox" id="bigStack" checked> Stack besar (hindari StackOverflow pada Quick Sort rekursif)
+      </label>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Hasil</h2>
+    <div id="resultEmpty" class="empty">Belum ada pengujian. Pilih pengaturan lalu klik <b>Urutkan</b>.</div>
+    <div id="result" hidden>
+      <div class="stats">
+        <div class="stat"><div class="k">Algoritma</div><div class="v" id="rAlgo" style="font-size:1.05rem">-</div><div class="note" id="rCase"></div></div>
+        <div class="stat"><div class="k">Waktu eksekusi</div><div class="v"><span id="rTime">-</span> <span class="u">ms</span></div></div>
+        <div class="stat"><div class="k">Jumlah perbandingan</div><div class="v" id="rComp">-</div><div class="note" id="rCompNote"></div></div>
+        <div class="stat"><div class="k">Status</div><div class="v" id="rStatus">-</div></div>
+      </div>
+      <div class="error" id="rError" hidden></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row-head"><h2 id="tableTitle">Hasil urutan</h2></div>
+    <div class="tablewrap">
+      <table id="songs" hidden>
+        <thead><tr><th class="num">#</th><th>Judul</th><th>Artis</th><th>Album</th><th class="num">Durasi</th><th class="num">ms</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty" id="songsEmpty">Tabel akan menampilkan lagu teratas setelah diurutkan.</div>
+  </section>
+
+  <section class="panel">
+    <div class="row-head"><h2>Riwayat pengujian (sesi ini)</h2><button class="link" id="clear">Hapus riwayat</button></div>
+    <div class="tablewrap">
+      <table id="history" hidden>
+        <thead><tr><th>Algoritma</th><th class="num">n</th><th>Kondisi data</th><th class="num">Waktu (ms)</th><th class="num">Perbandingan</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty" id="historyEmpty">Belum ada riwayat.</div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var info = null;
+  var fmt = new Intl.NumberFormat("id-ID");
+  var scenarioLabel = {};
+  var algoName = {};
+
+  function fmtDuration(ms) {
+    var total = Math.floor(ms / 1000);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function fmtTime(ms) {
+    if (ms >= 100) return ms.toLocaleString("id-ID", { maximumFractionDigits: 1 });
+    if (ms >= 1) return ms.toLocaleString("id-ID", { maximumFractionDigits: 2 });
+    return ms.toLocaleString("id-ID", { maximumFractionDigits: 4 });
+  }
+  function cell(tr, text, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    tr.appendChild(td);
+    return td;
+  }
+
+  function updateHint() {
+    var n = parseInt($("n").value, 10) || 0;
+    var hint = $("hint");
+    hint.className = "hint";
+    var msg = "";
+    if (info && n > info.datasetSize) {
+      msg = "Maksimal n = " + fmt.format(info.datasetSize) + " (jumlah lagu pada dataset).";
+      hint.className = "hint warn";
+    } else if ($("algo").value === "selection" && n >= 50000) {
+      msg = "Selection Sort dengan n sebesar ini butuh miliaran perbandingan dan bisa memakan waktu puluhan detik. Mohon tunggu.";
+      hint.className = "hint warn";
+    } else if ($("algo").value === "quick-last" && $("scenario").value !== "random") {
+      msg = "Pivot terakhir pada data terurut = worst case Quick Sort: partisi timpang, kedalaman rekursi = n, perbandingan n(n-1)/2.";
+    } else if (info) {
+      msg = "Dataset: " + fmt.format(info.datasetSize) + " lagu. Waktu yang diukur hanya proses pengurutan (tanpa memuat CSV dan tanpa render tabel).";
+    }
+    hint.textContent = msg;
+  }
+
+  function init() {
+    fetch("/api/info").then(function (r) { return r.json(); }).then(function (data) {
+      info = data;
+      data.algorithms.forEach(function (a) {
+        algoName[a.id] = a.name;
+        var o = document.createElement("option");
+        o.value = a.id; o.textContent = a.name;
+        $("algo").appendChild(o);
+      });
+      data.scenarios.forEach(function (s) {
+        scenarioLabel[s.id] = s.label;
+        var o = document.createElement("option");
+        o.value = s.id; o.textContent = s.label;
+        $("scenario").appendChild(o);
+      });
+      $("algo").value = "quick-last";
+      [100, 500, 1000, 5000, 10000, 50000, 100000].forEach(function (v) {
+        if (v > data.datasetSize) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = fmt.format(v);
+        b.addEventListener("click", function () { $("n").value = v; updateHint(); });
+        $("chips").appendChild(b);
+      });
+      $("n").max = data.datasetSize;
+      updateHint();
+    }).catch(function () {
+      $("hint").className = "hint warn";
+      $("hint").textContent = "Tidak bisa menghubungi server. Pastikan aplikasi Java sedang berjalan.";
+    });
+  }
+
+  function showResult(r, scenarioId) {
+    $("resultEmpty").hidden = true;
+    $("result").hidden = false;
+    $("rAlgo").textContent = r.algorithm;
+    $("rCase").textContent = "n = " + fmt.format(r.n) + " | " + (scenarioLabel[scenarioId] || scenarioId);
+    var err = $("rError");
+    if (r.error) {
+      $("rTime").textContent = "-";
+      $("rComp").textContent = "-";
+      $("rCompNote").textContent = "";
+      $("rStatus").textContent = "Gagal";
+      $("rStatus").className = "v bad";
+      err.hidden = false;
+      err.textContent = r.error;
+      return;
+    }
+    err.hidden = true;
+    $("rTime").textContent = fmtTime(r.timeMs);
+    $("rComp").textContent = fmt.format(r.comparisons);
+    var worst = r.n * (r.n - 1) / 2;
+    $("rCompNote").textContent = "n(n-1)/2 = " + fmt.format(worst);
+    $("rStatus").textContent = r.verified ? "Terurut" : "Belum terurut";
+    $("rStatus").className = "v " + (r.verified ? "ok" : "bad");
+  }
+
+  function showRows(r) {
+    var table = $("songs"), body = table.querySelector("tbody");
+    body.textContent = "";
+    if (r.error || !r.rows.length) {
+      table.hidden = true; $("songsEmpty").hidden = false;
+      $("tableTitle").textContent = "Hasil urutan";
+      $("songsEmpty").textContent = r.error ? "Tidak ada hasil karena pengurutan gagal." : "Tidak ada data.";
+      return;
+    }
+    r.rows.forEach(function (s, i) {
+      var tr = document.createElement("tr");
+      cell(tr, i + 1, "num");
+      cell(tr, s.track, "wrap-ok");
+      cell(tr, s.artists, "wrap-ok");
+      cell(tr, s.album, "wrap-ok");
+      cell(tr, fmtDuration(s.durationMs), "num");
+      cell(tr, fmt.format(s.durationMs), "num");
+      body.appendChild(tr);
+    });
+    table.hidden = false; $("songsEmpty").hidden = true;
+    $("tableTitle").textContent = "Hasil urutan (" + r.rows.length + " lagu teratas dari " + fmt.format(r.n) + ")";
+  }
+
+  function addHistory(r, scenarioId) {
+    var table = $("history"), body = table.querySelector("tbody");
+    var tr = document.createElement("tr");
+    cell(tr, r.algorithm);
+    cell(tr, fmt.format(r.n), "num");
+    cell(tr, scenarioLabel[scenarioId] || scenarioId);
+    cell(tr, r.error ? "-" : fmtTime(r.timeMs), "num");
+    cell(tr, r.error ? "-" : fmt.format(r.comparisons), "num");
+    cell(tr, r.error ? "Gagal" : (r.verified ? "Terurut" : "Belum terurut"));
+    body.insertBefore(tr, body.firstChild);
+    table.hidden = false; $("historyEmpty").hidden = true;
+  }
+
+  function run() {
+    var n = parseInt($("n").value, 10);
+    if (!n || n < 1) { $("hint").className = "hint warn"; $("hint").textContent = "Isi n dengan bilangan bulat positif."; return; }
+    if (info && n > info.datasetSize) { updateHint(); return; }
+
+    var algo = $("algo").value, scenario = $("scenario").value;
+    var btn = $("run");
+    btn.disabled = true; btn.textContent = "Memproses...";
+    var qs = "algo=" + encodeURIComponent(algo) + "&n=" + n +
+             "&scenario=" + encodeURIComponent(scenario) + "&bigStack=" + ($("bigStack").checked ? "true" : "false");
+
+    fetch("/api/sort?" + qs).then(function (res) {
+      return res.json().then(function (j) { return { ok: res.ok, body: j }; });
+    }).then(function (x) {
+      if (!x.ok) { $("hint").className = "hint warn"; $("hint").textContent = x.body.error || "Terjadi kesalahan."; return; }
+      showResult(x.body, scenario);
+      showRows(x.body);
+      addHistory(x.body, scenario);
+      updateHint();
+    }).catch(function () {
+      $("hint").className = "hint warn";
+      $("hint").textContent = "Gagal menghubungi server.";
+    }).then(function () {
+      btn.disabled = false; btn.textContent = "Urutkan";
+    });
+  }
+
+  $("run").addEventListener("click", run);
+  $("n").addEventListener("input", updateHint);
+  $("algo").addEventListener("change", updateHint);
+  $("scenario").addEventListener("change", updateHint);
+  $("clear").addEventListener("click", function () {
+    $("history").querySelector("tbody").textContent = "";
+    $("history").hidden = true; $("historyEmpty").hidden = false;
+  });
+  init();
+})();
+</script>
+</body>
+</html>
