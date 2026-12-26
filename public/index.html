@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SortLab — Analisis Kompleksitas Algoritma</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-icon"><i></i><i></i><i></i></span><span>Sort<span class="brand-accent">Lab</span><small>ALGORITHM ANALYSIS</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <a class="active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+    <a href="#experiment"><span class="nav-icon">◫</span> Eksperimen</a>
+    <a href="#results"><span class="nav-icon">⌁</span> Hasil Analisis</a>
+    <a href="#dataset"><span class="nav-icon">☷</span> Dataset</a>
+    <a href="#algorithms"><span class="nav-icon">⌘</span> Algoritma</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="status-dot"></div><div><strong id="server-status">Menghubungkan...</strong><small id="java-label">Java backend</small></div></div>
+</aside>
+<main>
+  <header class="topbar"><span>Analisis Kompleksitas Algoritma <span class="slash">/</span> Sorting</span><a href="#algorithms" class="top-link">Metodologi <span>↗</span></a></header>
+  <section id="overview">
+    <div class="hero">
+      <div><div class="eyebrow"><span></span> TUGAS BESAR · ANALISIS ALGORITMA</div><h1>Seberapa cepat<br>algoritma sorting?</h1><p>Bandingkan Quick Sort dan Selection Sort pada durasi lagu dengan data asli dan pengukuran langsung menggunakan Java.</p></div>
+      <div class="hero-art" aria-hidden="true"><div class="hero-bars"><i style="--h:22%"></i><i style="--h:34%"></i><i style="--h:47%"></i><i style="--h:61%"></i><i style="--h:75%"></i><i style="--h:92%"></i></div><div class="hero-code"><span>n log n</span><span>n²</span></div></div>
+    </div>
+    <div class="stats">
+      <article class="stat"><div class="stat-label"><span class="stat-icon green">♫</span> Total data lagu</div><div id="metaRows" class="stat-value">—</div><div class="stat-sub">Record pada dataset aktif</div></article>
+      <article class="stat"><div class="stat-label"><span class="stat-icon violet">♬</span> Genre musik</div><div id="metaGenres" class="stat-value">—</div><div class="stat-sub">Ragam genre dalam dataset</div></article>
+      <article class="stat"><div class="stat-label"><span class="stat-icon blue">⌘</span> Implementasi</div><div class="stat-value">2<span class="stat-unit"> versi</span></div><div class="stat-sub">1 rekursif · 1 iteratif</div></article>
+      <article class="stat"><div class="stat-label"><span class="stat-icon amber">◷</span> Presisi waktu</div><div class="stat-value">ns<span class="stat-unit"> → ms</span></div><div class="stat-sub">System.nanoTime() di Java</div></article>
+    </div>
+  </section>
+  <section id="experiment">
+    <div class="section-heading"><div><h2>Konfigurasi eksperimen</h2><p>Gunakan sampel record yang sama; susunan input mengikuti skenario setiap algoritma.</p></div></div>
+    <form id="benchmarkForm" class="panel config">
+      <div class="dataset-upload">
+        <div class="upload-heading">
+          <div>
+            <h3>Upload CSV sendiri</h3>
+            <p>Gunakan dataset lagu milikmu atau dataset Spotify bawaan.</p>
+          </div>
+          <button id="resetDataset" class="secondary" type="button" disabled>Kembali ke dataset bawaan</button>
+        </div>
+        <div class="upload-form">
+          <div class="field">
+            <label for="csvFile">Pilih file CSV</label>
+            <input id="csvFile" type="file" accept=".csv,text/csv" aria-describedby="csvHelp">
+          </div>
+          <button id="uploadCsv" class="primary" type="button" disabled>Gunakan CSV</button>
+        </div>
+        <p id="csvHelp" class="upload-help">Kolom wajib: <code>duration_ms</code>. Opsional: <code>track_id</code>, <code>track_name</code>, <code>artists</code>, <code>track_genre</code>. CSV UTF-8 dengan pemisah koma, maks. 30 MB dan 250.000 record. <a href="/contoh-dataset.csv" download>Unduh contoh CSV</a></p>
+        <div class="upload-status" role="status"><span class="dot-green"></span><span id="uploadStatus">Dataset bawaan · dataset.csv</span></div>
+        <div id="uploadError" class="error" role="alert" hidden></div>
+      </div>
+      <div class="form-grid">
+        <div class="field sizes-field"><label for="sizes">Ukuran data (n)</label><input id="sizes" value="100, 500, 1000, 5000, 10000" required autocomplete="off"><small>Pisahkan dengan koma. Maks. 8 ukuran unik.</small></div>
+        <div class="field"><label for="repeat">Pengulangan</label><select id="repeat"><option value="1">1 kali</option><option value="3" selected>3 kali</option><option value="5">5 kali</option><option value="7">7 kali</option></select><small>Median dari setiap percobaan.</small></div>
+        <div class="field"><label for="seed">Random seed</label><input id="seed" type="number" step="1" value="42" required><small>Reproduksi sampel yang sama.</small></div>
+      </div>
+      <div class="algo-label">Pilih implementasi</div>
+      <div class="algo-options">
+        <label class="algo-option quick"><input type="checkbox" name="algo" value="quick-rec" checked><span class="algo-dot qrec"></span><span><strong>Quick Sort</strong><small>Rekursif</small></span><span class="tick"></span></label>
+        <label class="algo-option select"><input type="checkbox" name="algo" value="selection-iter" checked><span class="algo-dot siter"></span><span><strong>Selection Sort</strong><small>Iteratif</small></span><span class="tick"></span></label>
+      </div>
+      <fieldset class="scenario-field">
+        <legend>Pilih skenario pengujian</legend>
+        <div class="scenario-options">
+          <label class="scenario-option scenario-best">
+            <input type="radio" name="scenario" value="best">
+            <span><strong>Best Case</strong><small>Quick: pivot seimbang<br>Selection: durasi menaik</small></span>
+          </label>
+          <label class="scenario-option scenario-worst">
+            <input type="radio" name="scenario" value="worst">
+            <span><strong>Worst Case</strong><small>Quick: durasi menaik<br>Selection: durasi menurun</small></span>
+          </label>
+          <label class="scenario-option scenario-average">
+            <input type="radio" name="scenario" value="average" checked>
+            <span><strong>Average Case</strong><small>Kedua algoritma: data acak<br>berdasarkan random seed</small></span>
+          </label>
+        </div>
+        <p id="scenarioHint" class="scenario-hint">Input acak yang sama untuk kedua algoritma; satu sampel per ukuran dan seed.</p>
+      </fieldset>
+      <div class="config-footer"><div><div class="hint"><span class="info">i</span><span id="limitHint">Batas n = 20.000 jika Selection Sort dipilih.</span></div><div class="hint-sub">Sampling tanpa pengembalian; bootstrap saat n melebihi dataset.</div></div><button id="run" class="primary" type="submit" disabled><span class="run-symbol">▶</span> Jalankan eksperimen</button></div>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="progress" class="progress" role="status" hidden><span class="spinner"></span> <span id="progressText">Menjalankan benchmark di Java. Mohon tunggu...</span></div>
+    </form>
+  </section>
+  <section id="results">
+    <div class="section-heading results-heading"><div><h2>Hasil analisis</h2><p id="result-sub">Klik Jalankan eksperimen untuk memulai pengujian.</p></div><button id="export" class="secondary" disabled>↓ Ekspor CSV</button></div>
+    <div class="insight-grid">
+      <article class="insight"><span class="insight-tag"><span class="dot-green"></span> Tercepat pada n terbesar</span><strong id="fastest">—</strong><small id="fastest-detail">Median running time</small></article>
+      <article class="insight"><span class="insight-tag">Perbandingan paling sedikit</span><strong id="least">—</strong><small id="least-detail">Jumlah key comparisons</small></article>
+      <article class="insight"><span class="insight-tag">Validasi hasil</span><strong id="valid">—</strong><small id="valid-detail">Urutan durasi ascending & data utuh</small></article>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart-grid">
+      <article class="panel chart-panel"><div class="panel-header"><div><h3>Running time</h3><p>Median waktu eksekusi (ms)</p></div><button class="scale active" id="timeScale" aria-pressed="true">Log</button></div><div class="chart-area"><canvas id="timeChart" aria-label="Grafik running time" role="img"></canvas><div class="chart-empty" id="timeEmpty">Belum ada hasil</div></div><div class="chart-foot">Ukuran data (n) <span>· setiap titik adalah ukuran uji</span></div></article>
+      <article class="panel chart-panel"><div class="panel-header"><div><h3>Jumlah perbandingan</h3><p>Perbandingan terhadap duration_ms</p></div><button class="scale active" id="compScale" aria-pressed="true">Log</button></div><div class="chart-area"><canvas id="compChart" aria-label="Grafik jumlah perbandingan" role="img"></canvas><div class="chart-empty" id="compEmpty">Belum ada hasil</div></div><div class="chart-foot">Ukuran data (n) <span>· setiap titik adalah ukuran uji</span></div></article>
+    </div>
+    <div class="panel table-panel"><div class="panel-header"><div><h3>Detail pengukuran</h3><p>Per ukuran data dan implementasi; waktu dalam milidetik.</p></div></div><div class="table-scroll"><table><thead><tr><th>Ukuran data</th><th>Algoritma</th><th>Versi</th><th>Skenario / Input</th><th>Running Time / Median (ms)</th><th>Perbandingan</th><th>Status</th></tr></thead><tbody id="resultBody"><tr><td colspan="7" class="empty-cell">Jalankan eksperimen untuk melihat data.</td></tr></tbody></table></div></div>
+  </section>
+  <section id="dataset">
+    <div class="section-heading"><div><h2>Dataset lagu</h2><p>Studi kasus: mengurutkan lagu berdasarkan durasi pemutaran.</p></div><div class="source-pill"><span class="dot-green"></span> <span id="datasetSource">dataset.csv</span></div></div>
+    <div class="panel table-panel"><div class="panel-header"><div><h3>Pratinjau data</h3><p id="previewLabel">Contoh dari dataset asli.</p></div><div class="preview-tools"><select id="previewAlgorithm" aria-label="Pilih algoritma untuk pratinjau" hidden></select><div class="segmented" role="group" aria-label="Tampilan data"><button id="beforeBtn" class="active" type="button">Sebelum</button><button id="afterBtn" type="button" disabled>Sesudah</button></div></div></div><div class="table-scroll"><table><thead><tr><th>#</th><th>Judul lagu / Artis</th><th>Genre</th><th>Durasi (mm:ss)</th><th>Durasi (ms)</th></tr></thead><tbody id="trackBody"><tr><td colspan="5" class="empty-cell">Memuat dataset...</td></tr></tbody></table></div></div>
+  </section>
+  <section id="algorithms">
+    <div class="section-heading"><div><h2>Algoritma & kompleksitas</h2><p>Implementasi mandiri tanpa fungsi sorting bawaan atau library pihak ketiga.</p></div></div>
+    <div class="theory-grid">
+      <article class="panel theory-card"><div class="theory-title"><div class="theory-icon qi">Q</div><div><h3>Quick Sort</h3><p>Divide and conquer · partisi Lomuto</p></div></div><p>Pivot adalah elemen terakhir. Elemen yang durasinya ≤ pivot dipindahkan ke sisi kiri. Versi rekursif mengurutkan kedua subarray menggunakan dua pemanggilan fungsi.</p><div class="complexities"><div><small>Best / average</small><strong>O(n log n)</strong></div><div><small>Worst case</small><strong>O(n²)</strong></div></div><small class="theory-note">Ruang tambahan: stack O(log n) rata-rata, O(n) worst case.</small></article>
+      <article class="panel theory-card"><div class="theory-title"><div class="theory-icon si">S</div><div><h3>Selection Sort</h3><p>Memilih minimum · in-place</p></div></div><p>Untuk setiap posisi, cari elemen berdurasi terkecil di sisa array dan lakukan pertukaran jika diperlukan. Versi iteratif menggunakan loop luar untuk posisi dan loop dalam untuk mencari minimum.</p><div class="complexities"><div><small>Best / average / worst</small><strong>O(n²)</strong></div><div><small>Perbandingan</small><strong>n(n − 1)/2</strong></div></div><small class="theory-note">Ruang tambahan: O(1) pada versi iteratif.</small></article>
+    </div>
+    <div class="panel methodology"><h3>Metodologi pengukuran</h3><ol><li>Ambil sampel dari dataset asli dengan random seed. Jika n melebihi jumlah record dataset aktif, gunakan bootstrap dengan pengembalian.</li><li>Gunakan sampel record yang sama untuk semua algoritma. Susun ulang sesuai skenario; setiap pengulangan algoritma menerima salinan input yang sama. Lakukan warm-up JVM sebelum pengukuran.</li><li>Hitung hanya perbandingan nilai durasi. Ukur proses sort menggunakan <code>System.nanoTime()</code>, tidak termasuk sampling, persiapan skenario, penyalinan, validasi, atau tampilan.</li><li>Laporkan median waktu; verifikasi bahwa hasil terurut dan semua record asli tetap ada. Waktu dapat berbeda pada perangkat atau beban JVM yang berbeda.</li></ol></div>
+  </section>
+  <footer>SortLab · Tugas Besar Analisis Kompleksitas Algoritma <span>Java backend · Local benchmark</span></footer>
+</main>
+<script src="/app.js"></script>
+</body></html>
